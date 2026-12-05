@@ -85,6 +85,14 @@ function M.run(id, action, callback)
   M.run_args(args, callback, "Taskwarrior " .. action)
 end
 
+function M.delete(id, callback)
+  -- Worknotes confirms the exact task in Neovim before this call. Taskwarrior
+  -- normally asks for a second confirmation on stdin, which is unavailable to
+  -- an asynchronous vim.system() invocation. This is a per-command override;
+  -- it does not change the user's Taskwarrior configuration.
+  M.run_args({ "rc.confirmation=off", id, "delete" }, callback, "Taskwarrior delete")
+end
+
 function M.run_args(args, callback, label)
   util.run(command(), args, {}, function(result)
     if result.code ~= 0 then

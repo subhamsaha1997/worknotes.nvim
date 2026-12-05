@@ -124,10 +124,14 @@ Commands                                                      *worknotes-command
                                                                clear their values.
 
                                                             *:WorkTaskDelete*
-:WorkTaskDelete                                                Confirm before running `task
-                                                               <uuid> delete`. Taskwarrior
-                                                               deletion is recoverable with
-                                                               its `undo` command.
+:WorkTaskDelete                                                Confirm in Neovim before
+                                                               running `task
+                                                               rc.confirmation=off <uuid>
+                                                               delete`. The override only
+                                                               applies to this one exact
+                                                               task; Taskwarrior deletion
+                                                               is recoverable with its
+                                                               `undo` command.
 
                                                             *:WorkTasks*
 :WorkTasks [filter]                                           Browse a Taskwarrior filter

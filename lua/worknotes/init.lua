@@ -280,7 +280,7 @@ function M.task_delete()
         if choice ~= "Delete task" then
           return
         end
-        task.run(id, "delete", function(ok)
+        task.delete(id, function(ok)
           if ok then
             util.notify("Deleted task " .. id:sub(1, 8) .. "; use Taskwarrior undo to recover it")
           end

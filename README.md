@@ -92,7 +92,7 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 | `:WorkTaskStart` / `:WorkTaskStop` | Start/stop the linked task through Taskwarrior. |
 | `:WorkTaskInfo` | Display exported Taskwarrior metadata for the linked task. |
 | `:WorkTaskEdit` | Edit description, project, due date, priority, and tags in a temporary buffer. Write it to apply. |
-| `:WorkTaskDelete` | Confirm and delete a task through Taskwarrior. |
+| `:WorkTaskDelete` | Confirm in Neovim, then delete one exact task through Taskwarrior. |
 | `:WorkTasks [filter]` | Browse Taskwarrior tasks using a built-in picker. |
 | `:WorkPick [notes\|meetings\|tasks]` | Browse notes, meeting notes, or pending tasks through `vim.ui.select`. |
 | `:WorkTelescope [notes\|meetings\|tasks]` | Open the corresponding optional Telescope picker. |
