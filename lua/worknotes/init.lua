@@ -109,7 +109,7 @@ end
 function M.bootstrap()
   local created_zk_config = notes.bootstrap()
   if created_zk_config and config.get().zk.enabled and util.executable(config.get().zk.command) then
-    util.run(config.get().zk.command, { "index" }, { cwd = notes.root() }, function(result)
+    util.run(config.get().zk.command, { "--notebook-dir", notes.root(), "index" }, { cwd = notes.root() }, function(result)
       if result.code == 0 then
         util.notify("Created notebook structure and indexed it with zk")
       else
@@ -385,7 +385,9 @@ end
 
 local function search_with_zk(query)
   local zk = config.get().zk
-  util.run(zk.command, { "list", "--quiet", "--format", "path", "--match", query }, { cwd = notes.root() }, function(result)
+  util.run(zk.command, {
+    "--notebook-dir", notes.root(), "list", "--quiet", "--format", "path", "--match", query,
+  }, { cwd = notes.root() }, function(result)
     if result.code ~= 0 then
       ui.error_from(result, "zk search")
       return
@@ -446,7 +448,9 @@ local function pick_note_paths(kind)
   end
 
   if config.get().zk.enabled and notes.zk_ready() and util.executable(config.get().zk.command) then
-    util.run(config.get().zk.command, { "list", "--quiet", "--format", "path" }, { cwd = notes.root() }, function(result)
+    util.run(config.get().zk.command, {
+      "--notebook-dir", notes.root(), "list", "--quiet", "--format", "path",
+    }, { cwd = notes.root() }, function(result)
       on_results(result, "Notes: ")
     end)
   elseif util.executable(config.get().ripgrep.command) then

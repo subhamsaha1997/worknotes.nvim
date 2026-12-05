@@ -24,7 +24,9 @@ local function note_paths(scope)
   local root = scope == "meetings" and notes.dir("meetings") or notes.root()
   local result
   if scope == "notes" and config.get().zk.enabled and notes.zk_ready() and util.executable(config.get().zk.command) then
-    result = util.run_sync(config.get().zk.command, { "list", "--quiet", "--format", "path" }, { cwd = notes.root() })
+    result = util.run_sync(config.get().zk.command, {
+      "--notebook-dir", notes.root(), "list", "--quiet", "--format", "path",
+    }, { cwd = notes.root() })
   else
     result = util.run_sync(config.get().ripgrep.command, { "--files", "--glob", "*.md", root }, {})
   end

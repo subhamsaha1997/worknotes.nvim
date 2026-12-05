@@ -51,11 +51,7 @@ function M.bootstrap()
   local config_path = M.zk_config_path()
   local created_zk_config = false
   if not vim.uv.fs_stat(config_path) then
-    local quoted_root = M.root():gsub("\\", "\\\\"):gsub('"', '\\"')
     util.write_if_missing(config_path, {
-      "[notebook]",
-      'dir = "' .. quoted_root .. '"',
-      "",
       "[note]",
       'extension = "' .. options().extension .. '"',
       "",
