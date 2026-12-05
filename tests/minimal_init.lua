@@ -1,0 +1,2 @@
+local root = vim.fn.fnamemodify(vim.fn.getcwd(), ":p")
+vim.opt.runtimepath:prepend(root)

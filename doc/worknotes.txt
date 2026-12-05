@@ -1,0 +1,214 @@
+*worknotes.nvim*     Neovim-first Markdown notes, Taskwarrior tasks, and reviews
+
+==============================================================================
+Contents                                                          *worknotes*
+
+  1. Introduction                                      |worknotes-introduction|
+  2. Requirements                                      |worknotes-requirements|
+  3. Setup                                             |worknotes-setup|
+  4. Commands                                          |worknotes-commands|
+  5. Task markers and query blocks                     |worknotes-markers|
+  6. Timewarrior                                       |worknotes-timewarrior|
+  7. Configuration                                     |worknotes-configuration|
+
+==============================================================================
+Introduction                                              *worknotes-introduction*
+
+Worknotes is a dependency-free Neovim workflow for personal work notes. It is
+designed around one authority per type of data:
+
+  Markdown     Meeting notes, journals, decisions, and task context.
+  Taskwarrior   Task state, dates, projects, dependencies, and annotations.
+  Timewarrior   Closed and running time intervals.
+  zk            Optional full-text note index and link-aware search.
+
+No custom Neovim filetype or database is used. Every worknotes note is ordinary
+Markdown that remains readable and useful without the plugin.
+
+==============================================================================
+Requirements                                              *worknotes-requirements*
+
+Neovim 0.10+ is required. Worknotes uses |vim.system()| to call command-line
+programs without shell interpolation.
+
+The `task` executable provides task features. The `timew` executable provides
+time summaries. The `zk` executable provides indexed note search; if it is
+unavailable, worknotes falls back to `rg`. There are no Neovim plugin
+dependencies.
+
+Run `:checkhealth worknotes` to inspect the detected executables.
+
+==============================================================================
+Setup                                                            *worknotes-setup*
+
+Put this repository on 'runtimepath' and configure it:
+>
+  require("worknotes").setup({
+    root = vim.fn.expand("~/notes"),
+  })
+<
+The command layer is always available. Default keymaps are opt-in:
+>
+  require("worknotes").setup({
+    root = vim.fn.expand("~/notes"),
+    keymaps = { enabled = true, prefix = "<leader>w" },
+  })
+<
+
+Run `:WorkBootstrap` once after selecting a notebook root. It creates the
+configured note directories and a minimal `.zk/config.toml` only when one does
+not already exist. If `zk` is installed, it also runs `zk index` from the
+notebook root. Existing zk settings and notes are never overwritten.
+
+==============================================================================
+Commands                                                      *worknotes-commands*
+
+                                                            *:WorkBootstrap*
+:WorkBootstrap                                                  Create the configured notebook
+                                                               directories and, if missing,
+                                                               a minimal zk configuration.
+
+                                                            *:WorkNote*
+:WorkNote [title]                                             Create a note.
+
+                                                            *:WorkMeeting*
+:WorkMeeting [title]                                          Create a dated meeting note.
+
+                                                            *:WorkJournal*
+:WorkJournal [YYYY-MM-DD]                                     Open/create a daily journal.
+
+                                                            *:WorkTask*
+:WorkTask [id-or-uuid]                                        Open/create a context note for
+                                                               a Taskwarrior task. With no
+                                                               argument, it uses a marker
+                                                               under the cursor, then the
+                                                               active task, then prompts.
+
+                                                            *:WorkTaskFromLine*
+:[range]WorkTaskFromLine                                      Create one Taskwarrior task per
+                                                               nonblank selected line. It
+                                                               inserts a permanent UUID
+                                                               marker in the note and adds
+                                                               a source annotation to the
+                                                               Taskwarrior task.
+
+                                                            *:WorkTaskToggle*
+:WorkTaskToggle                                                Complete or reopen the task
+                                                               marker on the current line.
+                                                               Taskwarrior is modified
+                                                               before the checkbox changes.
+
+                                                            *:WorkTaskStart*
+:WorkTaskStart                                                 Start the current marked task,
+                                                               or prompt for a task ID.
+
+                                                            *:WorkTaskStop*
+:WorkTaskStop                                                  Stop the current marked task;
+                                                               without a marker, stop the
+                                                               Taskwarrior active task.
+
+                                                            *:WorkTaskInfo*
+:WorkTaskInfo                                                  Show exported task metadata in
+                                                               a floating window.
+
+                                                            *:WorkTasks*
+:WorkTasks [filter]                                           Browse a Taskwarrior filter
+                                                               (default: status:pending).
+                                                               Selecting a task opens its
+                                                               context note.
+
+                                                            *:WorkSearch*
+:WorkSearch [query]                                           Search notes through `zk`, or
+                                                               `rg` when zk is unavailable.
+
+                                                            *:WorkQuery*
+:WorkQuery                                                     Refresh every generated task
+                                                               query block in the buffer.
+
+                                                            *:WorkTimer*
+:WorkTimer [range]                                            Show `timew summary`; default
+                                                               range is `:day`.
+
+                                                            *:WorkReview*
+:WorkReview [day|week|month]                                  Create a review note with a
+                                                               snapshot of completed and
+                                                               pending tasks plus a time
+                                                               summary.
+
+==============================================================================
+Task markers and query blocks                                *worknotes-markers*
+
+When Worknotes makes a task from an action, it retains the prose and appends:
+>
+  - [ ] Send the draft <!-- worknotes:task 01234567-89ab-cdef-0123-456789abcdef -->
+<
+Taskwarrior numeric IDs are not stored because they are a working-set index;
+the marker must hold a permanent UUID. Markers from integrations using the form
+`<!-- tw:<uuid> -->` are also recognized.
+
+Generated views are intentionally delimited. Place a Taskwarrior filter in the
+first comment and let `:WorkQuery` own only the lines between the delimiters:
+>
+  <!-- worknotes:query project:research status:pending -->
+  <!-- worknotes:generated:start -->
+  <!-- worknotes:generated:end -->
+<
+Do not edit the generated range by hand. Narrative text and manually captured
+meeting actions should remain outside it.
+
+==============================================================================
+Timewarrior                                                *worknotes-timewarrior*
+
+Worknotes never starts `timew` directly for a Taskwarrior task. It runs `task
+<uuid> start` and `task <uuid> stop`, so the standard Timewarrior
+`on-modify.timewarrior` hook remains the single integration point.
+
+Install that hook according to Timewarrior's documentation, then verify it with
+`task diagnostics`. `:WorkTimer` and `:WorkReview` only read `timew summary`.
+
+If you customize the standard hook, add a stable UUID tag such as
+`task:<uuid>` to intervals. This enables exact per-task reporting even after a
+task description changes. Worknotes does not install or replace hooks because
+doing so could duplicate a running timer.
+
+==============================================================================
+Configuration                                            *worknotes-configuration*
+
+All defaults are below:
+>
+  require("worknotes").setup({
+    root = vim.fn.expand("~/notes"),
+    extension = "md",
+    dirs = {
+      notes = "notes",
+      meetings = "meetings",
+      journal = "journal",
+      tasks = "tasks",
+      reviews = "reviews",
+    },
+    task = {
+      command = "task",
+      default_project = nil,
+    },
+    timew = { command = "timew" },
+    zk = { command = "zk", enabled = true },
+    ripgrep = { command = "rg" },
+    keymaps = { enabled = false, prefix = "<leader>w" },
+  })
+<
+`templates` accepts a table of functions named `note`, `meeting`, `journal`,
+`task`, and `review`. Each function receives a context table and must return a
+list of Markdown lines (or a newline-separated string). For example:
+>
+  require("worknotes").setup({
+    templates = {
+      meeting = function(ctx)
+        return {
+          "---", "title: " .. ctx.title, "date: " .. ctx.date, "---", "",
+          "# " .. ctx.title, "", "## Decisions", "", "## Actions", "",
+        }
+      end,
+    },
+  })
+<
+==============================================================================
