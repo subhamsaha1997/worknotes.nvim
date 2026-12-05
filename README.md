@@ -99,7 +99,6 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 | `:WorkSearch [query]` | Search notes with `zk` or `rg`. |
 | `:WorkQuery` | Refresh generated Taskwarrior query blocks in the current note. |
 | `:WorkTimer [range]` | Show a Markdown-formatted `timew summary` for a range, default `:day`. |
-| `:WorkPreview` | Preview the current Markdown buffer with `markdown-preview.nvim`. |
 | `:WorkReview [day|week|month]` | Show a Markdown-formatted, centered floating scratch buffer with task and time snapshots. It is never written to disk. |
 
 Visual mode is supported by `:WorkTaskFromLine`; it creates one Taskwarrior task
@@ -138,25 +137,16 @@ up when Worknotes starts, the group clue is also added automatically.
 
 The available normal-mode mappings are meeting (`wm`), journal (`wj`), note
 (`wn`), task from line (`wa`), task toggle/edit/delete (`wt`/`we`/`wd`), start
-and stop (`ws`/`wS`), search (`wf`), pick (`wp`), Markdown preview (`wP`), task
-query refresh (`wq`), and weekly review (`wr`). `wa` is also available in
-visual mode.
+and stop (`ws`/`wS`), search (`wf`), pick (`wp`), task query refresh (`wq`),
+and weekly review (`wr`). `wa` is also available in visual mode.
 
-## Markdown summaries and previews
+## Markdown summaries
 
 Reviews and Timewarrior summaries are Markdown scratch buffers. Timewarrior's
 terminal-style output is fenced as `text`, preserving its table layout in a
-renderer. When `iamcco/markdown-preview.nvim` is available, Worknotes opens a
-preview automatically for `:WorkTimer` and `:WorkReview`; use `:WorkPreview`
-or `<Leader>wP` to open one manually for any Markdown buffer.
-
-Disable automatic browser previews while retaining Markdown formatting with:
-
-```lua
-require("worknotes").setup({
-  markdown_preview = { auto_open = false },
-})
-```
+renderer. Both scratch buffers have `filetype=markdown`; Worknotes does not
+call or depend on any Markdown preview plugin, so you can use whichever
+renderer or preview command you prefer.
 
 ## Telescope (optional)
 
@@ -212,7 +202,6 @@ require("worknotes").setup({
     prefix = "<leader>w",
     group_name = "Worknotes",
   },
-  markdown_preview = { auto_open = true },
 })
 ```
 

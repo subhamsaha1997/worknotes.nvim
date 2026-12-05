@@ -38,11 +38,6 @@ local defaults = {
     prefix = "<leader>w",
     group_name = "Worknotes",
   },
-  markdown_preview = {
-    -- Open markdown-preview.nvim automatically when it is installed. Set this
-    -- to false to keep the Markdown scratch buffer inside Neovim only.
-    auto_open = true,
-  },
   templates = {
     note = function(ctx)
       return lines(

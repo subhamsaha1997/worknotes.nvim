@@ -139,9 +139,7 @@ function M.open_review(period, completed_lines, pending_lines, time_lines)
   insert_after("## Completed tasks", completed_lines or {})
   insert_after("## Pending tasks", pending_lines or {})
   insert_after("## Time summary", time_lines or {})
-  return ui.open_float(title, content, "markdown", {
-    preview = options().markdown_preview.auto_open,
-  })
+  return ui.open_float(title, content, "markdown")
 end
 
 -- Kept as an alias for callers that used the original public helper. Reviews

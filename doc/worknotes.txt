@@ -12,8 +12,7 @@ Contents                                                          *worknotes*
   7. Telescope                                          |worknotes-telescope|
   8. Picker integration                        |worknotes-picker-integration|
   9. Keymaps and MiniClue                        |worknotes-keymaps-miniclue|
- 10. Markdown previews                        |worknotes-markdown-previews|
- 11. Configuration                                     |worknotes-configuration|
+ 10. Configuration                                     |worknotes-configuration|
 
 ==============================================================================
 Introduction                                              *worknotes-introduction*
@@ -175,11 +174,6 @@ Commands                                                      *worknotes-command
                                                                range is `:day`. Output is
                                                                Markdown-formatted.
 
-                                                            *:WorkPreview*
-:WorkPreview                                                   Open markdown-preview.nvim
-                                                               for the current Markdown
-                                                               buffer.
-
                                                             *:WorkReview*
 :WorkReview [day|week|month]                                  Show a centered floating
                                                                Markdown scratch buffer with a
@@ -222,11 +216,9 @@ The review is an ephemeral, centered floating scratch buffer; it never creates
 or changes a Markdown note.
 
 Timewarrior output is wrapped in a fenced `text` block, preserving its terminal
-table layout in Markdown renderers. If `iamcco/markdown-preview.nvim` is
-installed, `:WorkTimer` and `:WorkReview` open a browser preview automatically.
-Set `markdown_preview.auto_open = false` to disable auto-open while keeping the
-Markdown formatting. `:WorkPreview` opens it manually for the current Markdown
-buffer.
+table layout in Markdown renderers. The timer and review scratch buffers have
+the `markdown` filetype; Worknotes does not call or depend on a Markdown preview
+plugin, so any renderer can be used.
 
 If you customize the standard hook, add a stable UUID tag such as
 `task:<uuid>` to intervals. This enables exact per-task reporting even after a
@@ -278,23 +270,8 @@ adds Normal and Visual mode `<Leader>w` clues and is idempotent.
 
 Normal mode mappings: `wm` meeting, `wj` journal, `wn` note, `wa` task from
 line, `wt` toggle, `we` edit, `wd` delete, `ws` start, `wS` stop, `wf` search,
-`wp` pick, `wP` Markdown preview, `wq` refresh task queries, and `wr` weekly
-review. Visual mode also has `wa` for creating tasks from selected lines.
-
-==============================================================================
-Markdown previews                                    *worknotes-markdown-previews*
-
-Worknotes marks its summaries and reviews as Markdown. Timewarrior's terminal
-report is fenced as `text` to preserve columns in a Markdown renderer. When
-`iamcco/markdown-preview.nvim` is installed, summaries and reviews start its
-preview automatically. Use `:WorkPreview` for the current Markdown buffer.
-
-Set this option if you prefer to open previews manually:
->
-  require("worknotes").setup({
-    markdown_preview = { auto_open = false },
-  })
-<
+`wp` pick, `wq` refresh task queries, and `wr` weekly review. Visual mode also
+has `wa` for creating tasks from selected lines.
 
 ==============================================================================
 Configuration                                            *worknotes-configuration*
@@ -322,7 +299,6 @@ All defaults are below:
       prefix = "<leader>w",
       group_name = "Worknotes",
     },
-    markdown_preview = { auto_open = true },
   })
 <
 `templates` accepts a table of functions named `note`, `meeting`, `journal`,

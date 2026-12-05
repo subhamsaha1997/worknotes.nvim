@@ -108,7 +108,6 @@ local function set_default_keymaps()
     { "n", prefix .. "S", "<cmd>WorkTaskStop<cr>", "Stop linked task" },
     { "n", prefix .. "f", "<cmd>WorkSearch<cr>", "Search notes" },
     { "n", prefix .. "p", "<cmd>WorkPick notes<cr>", "Pick a note" },
-    { "n", prefix .. "P", "<cmd>WorkPreview<cr>", "Preview Markdown" },
     { "n", prefix .. "T", "<cmd>WorkTelescope tasks<cr>", "Search tasks with Telescope" },
     { "n", prefix .. "q", "<cmd>WorkQuery<cr>", "Refresh task queries" },
     { "n", prefix .. "r", "<cmd>WorkReview week<cr>", "Weekly review" },
@@ -541,15 +540,9 @@ end
 function M.timer(range)
   time.summary(range, function(lines)
     if lines then
-      ui.open_float("Timewarrior summary", time.as_markdown(lines), "markdown", {
-        preview = config.get().markdown_preview.auto_open,
-      })
+      ui.open_float("Timewarrior summary", time.as_markdown(lines), "markdown")
     end
   end)
-end
-
-function M.preview()
-  ui.preview_markdown()
 end
 
 function M.review(period)
