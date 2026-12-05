@@ -82,7 +82,7 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 
 | Command | Purpose |
 | --- | --- |
-| `:WorkBootstrap` | Create the notebook structure and minimal zk configuration. |
+| `:WorkBootstrap` | Create the notebook structure and minimal zk configuration, then refresh the zk index. |
 | `:WorkNote [title]` | Create a general note. |
 | `:WorkMeeting [title]` | Create a dated meeting note. |
 | `:WorkJournal [YYYY-MM-DD]` | Open or create a daily journal. |

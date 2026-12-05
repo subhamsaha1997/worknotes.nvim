@@ -108,10 +108,14 @@ end
 
 function M.bootstrap()
   local created_zk_config = notes.bootstrap()
-  if created_zk_config and config.get().zk.enabled and util.executable(config.get().zk.command) then
+  if config.get().zk.enabled and util.executable(config.get().zk.command) then
     util.run(config.get().zk.command, { "--notebook-dir", notes.root(), "index" }, { cwd = notes.root() }, function(result)
       if result.code == 0 then
-        util.notify("Created notebook structure and indexed it with zk")
+        if created_zk_config then
+          util.notify("Created notebook structure and indexed it with zk")
+        else
+          util.notify("Refreshed the zk index")
+        end
       else
         ui.error_from(result, "zk index")
       end

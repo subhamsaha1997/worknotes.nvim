@@ -80,7 +80,8 @@ Commands                                                      *worknotes-command
                                                             *:WorkBootstrap*
 :WorkBootstrap                                                  Create the configured notebook
                                                                directories and, if missing,
-                                                               a minimal zk configuration.
+                                                               a minimal zk configuration;
+                                                               refresh the zk index.
 
                                                             *:WorkNote*
 :WorkNote [title]                                             Create a note.
