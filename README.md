@@ -1,0 +1,145 @@
+# worknotes.nvim
+
+`worknotes.nvim` is a dependency-free Neovim workflow for Markdown meeting notes,
+journals, Taskwarrior tasks, and Timewarrior review. It keeps each system in its
+proper lane:
+
+- Markdown is the durable record of meetings, thinking, and context.
+- Taskwarrior is the sole authority for task state.
+- Timewarrior is the authority for time intervals.
+- `zk`, when installed, indexes and searches the notebook.
+
+The plugin has no Neovim-plugin dependencies. It uses `task`, `timew`, `zk`, and
+`rg` only when the relevant command is available.
+
+## Requirements
+
+- Neovim 0.10 or newer.
+- [Taskwarrior](https://taskwarrior.org/) for task commands.
+- [Timewarrior](https://timewarrior.net/) for the optional time summary.
+- [zk](https://github.com/zk-org/zk) for indexed note search; `rg` is used as a
+  fallback.
+
+To have `:WorkTaskStart` and `:WorkTaskStop` track time, install Timewarrior's
+standard Taskwarrior `on-modify.timewarrior` hook. Worknotes deliberately starts
+and stops Taskwarrior tasks rather than opening a second, competing timer.
+
+## Install
+
+With `lazy.nvim`:
+
+```lua
+{
+  dir = "/path/to/worknotes.nvim",
+  name = "worknotes.nvim",
+  opts = {
+    root = vim.fn.expand("~/notes"),
+  },
+}
+```
+
+Or add the repository to Neovim's `runtimepath`, then configure it directly:
+
+```lua
+require("worknotes").setup({
+  root = vim.fn.expand("~/notes"),
+})
+```
+
+Run `:checkhealth worknotes` after installation.
+
+## Fast path
+
+1. Run `:WorkBootstrap` once to create the notebook directories and a minimal
+   `.zk/config.toml` without overwriting an existing zk configuration.
+2. Run `:WorkMeeting advisor` and write the meeting notes.
+3. Put the cursor on an actionable list item and run `:WorkTaskFromLine`.
+4. Start it later with `:WorkTaskStart`; stop it with `:WorkTaskStop`.
+5. Use `:WorkJournal` each day and `:WorkReview week` at the end of the week.
+
+The task line receives a stable UUID marker, for example:
+
+```markdown
+- [ ] Run the robustness experiment <!-- worknotes:task 20d69a90-... -->
+```
+
+Taskwarrior is still the authority. `:WorkTaskToggle` sends the transition to
+Taskwarrior first and changes the Markdown checkbox only after the command
+succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `:WorkBootstrap` | Create the notebook structure and minimal zk configuration. |
+| `:WorkNote [title]` | Create a general note. |
+| `:WorkMeeting [title]` | Create a dated meeting note. |
+| `:WorkJournal [YYYY-MM-DD]` | Open or create a daily journal. |
+| `:WorkTask [id-or-uuid]` | Open/create the Markdown context note for a task. |
+| `:WorkTaskFromLine` | Create a Taskwarrior task from the current/selected line. |
+| `:WorkTaskToggle` | Complete or reopen the task referenced on the current line. |
+| `:WorkTaskStart` / `:WorkTaskStop` | Start/stop the linked task through Taskwarrior. |
+| `:WorkTaskInfo` | Display exported Taskwarrior metadata for the linked task. |
+| `:WorkTasks [filter]` | Browse Taskwarrior tasks using a built-in picker. |
+| `:WorkSearch [query]` | Search notes with `zk` or `rg`. |
+| `:WorkQuery` | Refresh generated Taskwarrior query blocks in the current note. |
+| `:WorkTimer [range]` | Show `timew summary` for a range, default `:day`. |
+| `:WorkReview [day|week|month]` | Create a review note with task and time snapshots. |
+
+Visual mode is supported by `:WorkTaskFromLine`; it creates one Taskwarrior task
+for each nonblank selected line.
+
+## Note conventions
+
+Worknotes uses normal Markdown plus small HTML comments. Nothing needs a custom
+filetype, and every note remains pleasant to edit without the plugin.
+
+```markdown
+<!-- worknotes:query project:research status:pending -->
+<!-- worknotes:generated:start -->
+- [ ] Generated task line <!-- worknotes:task 20d69a90-... -->
+<!-- worknotes:generated:end -->
+```
+
+`WorkQuery` only changes the content between the generated delimiters. Do not
+edit that range by hand; keep your own narrative and action items outside it.
+
+Each task can also have a dedicated context note under `tasks/<uuid>.md`. The
+note has a `task_uuid` frontmatter property, and its opening section links back
+to the source location when Worknotes created the task from a note.
+
+## Configuration
+
+```lua
+require("worknotes").setup({
+  root = vim.fn.expand("~/notes"),
+  task = { command = "task", default_project = "research" },
+  timew = { command = "timew" },
+  zk = { command = "zk", enabled = true },
+  keymaps = {
+    prefix = "<leader>w",
+  },
+})
+```
+
+See `:help worknotes.nvim` for the complete option list, templates, keymaps, and
+Timewarrior integration notes.
+
+## Design constraints
+
+- It never parses Taskwarrior's human-readable reports: it uses `task … export`.
+- It stores permanent UUIDs, never ephemeral Taskwarrior numeric IDs.
+- It does not create, modify, or install Taskwarrior hooks automatically.
+- It does not depend on Telescope, fzf, zk-nvim, or a Markdown rendering plugin.
+
+## Development
+
+```sh
+make test
+```
+
+The test suite uses only Neovim's built-in Lua runtime:
+
+```sh
+nvim --headless -u tests/minimal_init.lua -c "lua require('tests.run')" -c qa
+```
