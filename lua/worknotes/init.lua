@@ -28,6 +28,58 @@ local function task_source(task_item)
   return nil
 end
 
+local function source_path(source)
+  local path, line_number = notes.parse_task_source(source)
+  if not path or path == "[unnamed buffer]" then
+    return nil, nil
+  end
+  if not path:match("^/") then
+    path = util.joinpath(notes.root(), path)
+  end
+  return path, line_number
+end
+
+local function marker_line(buffer, uuid, preferred_line)
+  local line_count = vim.api.nvim_buf_line_count(buffer)
+  if preferred_line and preferred_line >= 1 and preferred_line <= line_count then
+    local line = vim.api.nvim_buf_get_lines(buffer, preferred_line - 1, preferred_line, false)[1]
+    if notes.find_task_marker(line or "") == uuid then
+      return preferred_line
+    end
+  end
+  for line_number, line in ipairs(vim.api.nvim_buf_get_lines(buffer, 0, -1, false)) do
+    if notes.find_task_marker(line) == uuid then
+      return line_number
+    end
+  end
+  return nil
+end
+
+local function open_task_source(task_item)
+  local source = task_source(task_item)
+  if not source then
+    return false
+  end
+  local path, preferred_line = source_path(source)
+  if not path then
+    util.notify("This task has no usable Worknotes source", vim.log.levels.WARN)
+    return false
+  end
+  if not vim.uv.fs_stat(path) then
+    util.notify("Task source file no longer exists: " .. path, vim.log.levels.WARN)
+    return false
+  end
+
+  util.open(path)
+  local line_number = marker_line(vim.api.nvim_get_current_buf(), task_item.uuid, preferred_line)
+  if line_number then
+    vim.api.nvim_win_set_cursor(0, { line_number, 0 })
+  else
+    util.notify("Opened task source, but its UUID marker was not found", vim.log.levels.WARN)
+  end
+  return true
+end
+
 function M.clues()
   local keymaps = config.get().keymaps
   local description = "+" .. (keymaps.group_name or "Worknotes")
@@ -88,6 +140,9 @@ local function set_default_keymaps()
     { "n", prefix .. "t", "<cmd>WorkTaskToggle<cr>", "Toggle linked task" },
     { "n", prefix .. "e", "<cmd>WorkTaskEdit<cr>", "Edit linked task" },
     { "n", prefix .. "d", "<cmd>WorkTaskDelete<cr>", "Delete linked task" },
+    { "n", prefix .. "o", "<cmd>WorkTaskSource<cr>", "Open task source" },
+    { "n", prefix .. "w", "<cmd>WorkTasks<cr>", "Browse open tasks" },
+    { "n", prefix .. "l", "<cmd>WorkLinkedTasks<cr>", "Browse linked tasks" },
     { "n", prefix .. "s", "<cmd>WorkTaskStart<cr>", "Start linked task" },
     { "n", prefix .. "S", "<cmd>WorkTaskStop<cr>", "Stop linked task" },
     { "n", prefix .. "f", "<cmd>WorkSearch<cr>", "Search notes" },
@@ -343,6 +398,27 @@ function M.task_delete()
   end)
 end
 
+function M.task_source(id)
+  local function open_source(task_item)
+    if task_item then
+      open_task_source(task_item)
+    end
+  end
+  if id and id ~= "" then
+    task.export_one(id, open_source)
+    return
+  end
+  with_task_id(function(value)
+    task.export_one(value, open_source)
+  end)
+end
+
+function M.open_task_source_or_note(task_item)
+  if not open_task_source(task_item) then
+    M.task_note(task_item.uuid)
+  end
+end
+
 function M.tasks(filter)
   filter = util.trim(filter or "")
   if filter == "" then
@@ -354,7 +430,30 @@ function M.tasks(filter)
     end
     ui.select(tasks, "Taskwarrior: ", task.format, function(choice)
       if choice then
-        M.task_note(choice.uuid)
+        M.open_task_source_or_note(choice)
+      end
+    end)
+  end)
+end
+
+function M.linked_tasks(filter)
+  filter = util.trim(filter or "")
+  if filter == "" then
+    filter = "status:pending"
+  end
+  task.export(filter, function(tasks)
+    if not tasks then
+      return
+    end
+    local linked = {}
+    for _, task_item in ipairs(tasks) do
+      if task_source(task_item) then
+        table.insert(linked, task_item)
+      end
+    end
+    ui.select(linked, "Worknotes tasks: ", task.format, function(choice)
+      if choice then
+        M.open_task_source_or_note(choice)
       end
     end)
   end)

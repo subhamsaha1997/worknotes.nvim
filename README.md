@@ -95,7 +95,9 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 | `:WorkTaskInfo` | Display exported Taskwarrior metadata for the linked task. |
 | `:WorkTaskEdit` | Edit description, project, due date, priority, and tags in a temporary buffer. Write it to apply. |
 | `:WorkTaskDelete` | Confirm in Neovim, then delete one exact task through Taskwarrior. |
-| `:WorkTasks [filter]` | Browse Taskwarrior tasks using a built-in picker. |
+| `:WorkTaskSource [id-or-uuid]` | Open the Markdown source recorded for a Worknotes task and place the cursor on its UUID marker. |
+| `:WorkTasks [filter]` | Browse a Taskwarrior filter (default: open tasks). Selecting a linked task opens its Markdown source; other tasks open their context note. |
+| `:WorkLinkedTasks [filter]` | Browse only tasks created from Worknotes lines (default: open tasks), then open their source line. |
 | `:WorkPick [notes\|meetings\|tasks]` | Browse notes, meeting notes, or pending tasks through `vim.ui.select`. |
 | `:WorkTelescope [notes\|meetings\|tasks]` | Open the corresponding optional Telescope picker. |
 | `:WorkSearch [query]` | Search notes with `zk` or `rg`. |
@@ -105,6 +107,10 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 
 Visual mode is supported by `:WorkTaskFromLine`; it creates one Taskwarrior task
 for each nonblank selected line.
+
+After `:WorkTasks` or `:WorkLinkedTasks` opens a source line, edit its Markdown
+normally, or use `:WorkTaskEdit` and `:WorkTaskDelete` while the cursor is on its
+UUID marker to change or remove the Taskwarrior task.
 
 ## Picker integration
 
@@ -139,8 +145,9 @@ clues table you pass in, so group ownership stays in your Neovim configuration.
 
 The available normal-mode mappings are meeting (`wm`), journal (`wj`), note
 (`wn`), task from line (`wa`), task toggle/edit/delete (`wt`/`we`/`wd`), start
-and stop (`ws`/`wS`), search (`wf`), pick (`wp`), task query refresh (`wq`),
-and weekly review (`wr`). `wa` is also available in visual mode.
+and stop (`ws`/`wS`), open task source (`wo`), browse open/linked tasks
+(`ww`/`wl`), search (`wf`), pick (`wp`), task query refresh (`wq`), and weekly
+review (`wr`). `wa` is also available in visual mode.
 
 ## Markdown summaries
 
@@ -168,9 +175,10 @@ Then use:
 :Telescope worknotes tasks
 ```
 
-`<CR>` opens the selected note or the selected task's context note. The same
-pickers are available without loading the extension as `:WorkTelescope notes`,
-`:WorkTelescope meetings`, and `:WorkTelescope tasks`.
+`<CR>` opens the selected note or linked task's source line; tasks without a
+source annotation open their context note. The same pickers are available
+without loading the extension as `:WorkTelescope notes`, `:WorkTelescope
+meetings`, and `:WorkTelescope tasks`.
 
 ## Note conventions
 

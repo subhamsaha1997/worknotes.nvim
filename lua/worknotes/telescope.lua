@@ -115,7 +115,7 @@ function M.tasks(opts)
         telescope.actions.close(prompt_buffer)
         if selection then
           vim.schedule(function()
-            require("worknotes").task_note(selection.value.uuid)
+            require("worknotes").open_task_source_or_note(selection.value)
           end)
         end
       end)

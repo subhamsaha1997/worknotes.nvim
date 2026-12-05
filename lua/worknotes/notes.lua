@@ -205,6 +205,18 @@ function M.task_marker(uuid)
   return "<!-- worknotes:task " .. uuid .. " -->"
 end
 
+function M.parse_task_source(source)
+  source = util.trim(source)
+  if source == "" then
+    return nil, nil
+  end
+  local path, line_number = source:match("^(.*):(%d+)$")
+  if path and path ~= "" then
+    return path, tonumber(line_number)
+  end
+  return source, nil
+end
+
 function M.line_description(line)
   local value = line:gsub("<!%-%-.-%-%->", "")
   value = value:gsub("^%s*[-*+]%s*%[[ xX]%]%s*", "")

@@ -148,11 +148,25 @@ Commands                                                      *worknotes-command
                                                                is recoverable with its
                                                                `undo` command.
 
+                                                            *:WorkTaskSource*
+:WorkTaskSource [id-or-uuid]                                  Open the Markdown source
+                                                               annotated on a Worknotes
+                                                               task and position the
+                                                               cursor on its UUID marker.
+
                                                             *:WorkTasks*
 :WorkTasks [filter]                                           Browse a Taskwarrior filter
                                                                (default: status:pending).
-                                                               Selecting a task opens its
+                                                               Selecting a linked task
+                                                               opens its source Markdown
+                                                               line; other tasks open a
                                                                context note.
+
+                                                            *:WorkLinkedTasks*
+:WorkLinkedTasks [filter]                                     Browse only Worknotes-linked
+                                                               tasks (default:
+                                                               status:pending) and open
+                                                               the selected source line.
 
                                                             *:WorkPick*
 :WorkPick [notes|meetings|tasks]                              Browse with |vim.ui.select()|.
@@ -241,8 +255,8 @@ with three pickers:
 <
 `notes` lists the entire notebook, preferring the zk index when available.
 `meetings` lists Markdown files in the configured meetings directory. `tasks`
-lists pending Taskwarrior tasks. Selecting a note opens it; selecting a task
-opens its task context note.
+lists pending Taskwarrior tasks. Selecting a note opens it; selecting a linked
+task opens its source line, while other tasks open their task context note.
 
 The extension does not make Telescope a core dependency. The command
 `:WorkTelescope notes|meetings|tasks` provides the same pickers after Telescope
@@ -272,9 +286,10 @@ way to keep the group alongside the rest of your custom `mini.clue` groups. It
 adds Normal and Visual mode `<Leader>w` clues and is idempotent.
 
 Normal mode mappings: `wm` meeting, `wj` journal, `wn` note, `wa` task from
-line, `wt` toggle, `we` edit, `wd` delete, `ws` start, `wS` stop, `wf` search,
-`wp` pick, `wq` refresh task queries, and `wr` weekly review. Visual mode also
-has `wa` for creating tasks from selected lines.
+line, `wt` toggle, `we` edit, `wd` delete, `wo` open source, `ww` browse open
+tasks, `wl` browse linked tasks, `ws` start, `wS` stop, `wf` search, `wp` pick,
+`wq` refresh task queries, and `wr` weekly review. Visual mode also has `wa`
+for creating tasks from selected lines.
 
 ==============================================================================
 Configuration                                            *worknotes-configuration*
