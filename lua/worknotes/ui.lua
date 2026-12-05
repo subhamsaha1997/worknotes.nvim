@@ -40,7 +40,9 @@ function M.open_float(title, content, filetype)
   -- Markdown-rendering plugin.
   vim.schedule(function()
     if vim.api.nvim_buf_is_valid(buffer) and vim.bo[buffer].filetype == buffer_filetype then
-      vim.api.nvim_exec_autocmds("FileType", { pattern = buffer_filetype, buffer = buffer, modeline = false })
+      vim.api.nvim_buf_call(buffer, function()
+        vim.api.nvim_exec_autocmds("FileType", { pattern = buffer_filetype, modeline = false })
+      end)
       vim.keymap.set("n", "q", "<cmd>close<cr>", {
         buffer = buffer,
         silent = true,
