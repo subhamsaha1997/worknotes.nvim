@@ -9,7 +9,8 @@ Contents                                                          *worknotes*
   4. Commands                                          |worknotes-commands|
   5. Task markers and query blocks                     |worknotes-markers|
   6. Timewarrior                                       |worknotes-timewarrior|
-  7. Configuration                                     |worknotes-configuration|
+  7. Telescope                                          |worknotes-telescope|
+  8. Configuration                                     |worknotes-configuration|
 
 ==============================================================================
 Introduction                                              *worknotes-introduction*
@@ -111,11 +112,31 @@ Commands                                                      *worknotes-command
 :WorkTaskInfo                                                  Show exported task metadata in
                                                                a floating window.
 
+                                                            *:WorkTaskEdit*
+:WorkTaskEdit                                                  Open a temporary editable task
+                                                               buffer. Edit description,
+                                                               project, due, priority, and
+                                                               tags; `:write` or <C-S> then
+                                                               applies fields through
+                                                               Taskwarrior. Blank project,
+                                                               due, and priority fields
+                                                               clear their values.
+
+                                                            *:WorkTaskDelete*
+:WorkTaskDelete                                                Confirm before running `task
+                                                               <uuid> delete`. Taskwarrior
+                                                               deletion is recoverable with
+                                                               its `undo` command.
+
                                                             *:WorkTasks*
 :WorkTasks [filter]                                           Browse a Taskwarrior filter
                                                                (default: status:pending).
                                                                Selecting a task opens its
                                                                context note.
+
+                                                            *:WorkTelescope*
+:WorkTelescope [notes|meetings|tasks]                         Open an optional Telescope
+                                                               picker. The default is notes.
 
                                                             *:WorkSearch*
 :WorkSearch [query]                                           Search notes through `zk`, or
@@ -170,6 +191,26 @@ If you customize the standard hook, add a stable UUID tag such as
 `task:<uuid>` to intervals. This enables exact per-task reporting even after a
 task description changes. Worknotes does not install or replace hooks because
 doing so could duplicate a running timer.
+
+==============================================================================
+Telescope                                                    *worknotes-telescope*
+
+Telescope is optional. When it is installed, Worknotes bundles an extension
+with three pickers:
+>
+  require("telescope").load_extension("worknotes")
+  :Telescope worknotes notes
+  :Telescope worknotes meetings
+  :Telescope worknotes tasks
+<
+`notes` lists the entire notebook, preferring the zk index when available.
+`meetings` lists Markdown files in the configured meetings directory. `tasks`
+lists pending Taskwarrior tasks. Selecting a note opens it; selecting a task
+opens its task context note.
+
+The extension does not make Telescope a core dependency. The command
+`:WorkTelescope notes|meetings|tasks` provides the same pickers after Telescope
+is installed. Run `:checkhealth telescope` for Telescope's own dependencies.
 
 ==============================================================================
 Configuration                                            *worknotes-configuration*

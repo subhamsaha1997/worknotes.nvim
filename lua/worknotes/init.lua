@@ -4,6 +4,7 @@ local task = require("worknotes.task")
 local time = require("worknotes.time")
 local ui = require("worknotes.ui")
 local util = require("worknotes.util")
+local editor = require("worknotes.editor")
 
 local M = {}
 
@@ -40,9 +41,12 @@ local function set_default_keymaps()
     { "n", prefix .. "a", "<cmd>WorkTaskFromLine<cr>", "Task from line" },
     { "x", prefix .. "a", ":WorkTaskFromLine<cr>", "Tasks from selected lines" },
     { "n", prefix .. "t", "<cmd>WorkTaskToggle<cr>", "Toggle linked task" },
+    { "n", prefix .. "e", "<cmd>WorkTaskEdit<cr>", "Edit linked task" },
+    { "n", prefix .. "d", "<cmd>WorkTaskDelete<cr>", "Delete linked task" },
     { "n", prefix .. "s", "<cmd>WorkTaskStart<cr>", "Start linked task" },
     { "n", prefix .. "S", "<cmd>WorkTaskStop<cr>", "Stop linked task" },
     { "n", prefix .. "f", "<cmd>WorkSearch<cr>", "Search notes" },
+    { "n", prefix .. "T", "<cmd>WorkTelescope tasks<cr>", "Search tasks with Telescope" },
     { "n", prefix .. "q", "<cmd>WorkQuery<cr>", "Refresh task queries" },
     { "n", prefix .. "r", "<cmd>WorkReview week<cr>", "Weekly review" },
   }
@@ -253,6 +257,38 @@ function M.task_info()
   end)
 end
 
+function M.task_edit()
+  with_task_id(function(id)
+    task.export_one(id, function(task_item)
+      if task_item then
+        editor.open(task_item)
+      end
+    end)
+  end)
+end
+
+function M.task_delete()
+  with_task_id(function(id)
+    task.export_one(id, function(task_item)
+      if not task_item then
+        return
+      end
+      vim.ui.select({ "Cancel", "Delete task" }, {
+        prompt = "Delete Taskwarrior task '" .. (task_item.description or id) .. "'?",
+      }, function(choice)
+        if choice ~= "Delete task" then
+          return
+        end
+        task.run(id, "delete", function(ok)
+          if ok then
+            util.notify("Deleted task " .. id:sub(1, 8) .. "; use Taskwarrior undo to recover it")
+          end
+        end)
+      end)
+    end)
+  end)
+end
+
 function M.tasks(filter)
   filter = util.trim(filter or "")
   if filter == "" then
@@ -268,6 +304,20 @@ function M.tasks(filter)
       end
     end)
   end)
+end
+
+function M.telescope(kind)
+  kind = kind == "" and "notes" or kind
+  local pickers = require("worknotes.telescope")
+  if kind == "notes" then
+    pickers.notes({})
+  elseif kind == "meetings" then
+    pickers.meetings({})
+  elseif kind == "tasks" then
+    pickers.tasks({})
+  else
+    util.notify("Telescope picker must be notes, meetings, or tasks", vim.log.levels.ERROR)
+  end
 end
 
 local function open_search_result(result)

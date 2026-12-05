@@ -91,7 +91,10 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 | `:WorkTaskToggle` | Complete or reopen the task referenced on the current line. |
 | `:WorkTaskStart` / `:WorkTaskStop` | Start/stop the linked task through Taskwarrior. |
 | `:WorkTaskInfo` | Display exported Taskwarrior metadata for the linked task. |
+| `:WorkTaskEdit` | Edit description, project, due date, priority, and tags in a temporary buffer. Write it to apply. |
+| `:WorkTaskDelete` | Confirm and delete a task through Taskwarrior. |
 | `:WorkTasks [filter]` | Browse Taskwarrior tasks using a built-in picker. |
+| `:WorkTelescope [notes\|meetings\|tasks]` | Open the corresponding optional Telescope picker. |
 | `:WorkSearch [query]` | Search notes with `zk` or `rg`. |
 | `:WorkQuery` | Refresh generated Taskwarrior query blocks in the current note. |
 | `:WorkTimer [range]` | Show `timew summary` for a range, default `:day`. |
@@ -99,6 +102,28 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 
 Visual mode is supported by `:WorkTaskFromLine`; it creates one Taskwarrior task
 for each nonblank selected line.
+
+## Telescope (optional)
+
+If you use `telescope.nvim`, Worknotes provides a first-class extension for
+fuzzy-searching every note, only meeting notes, or pending Taskwarrior tasks.
+Telescope itself also requires `plenary.nvim`.
+
+```lua
+require("telescope").load_extension("worknotes")
+```
+
+Then use:
+
+```vim
+:Telescope worknotes notes
+:Telescope worknotes meetings
+:Telescope worknotes tasks
+```
+
+`<CR>` opens the selected note or the selected task's context note. The same
+pickers are available without loading the extension as `:WorkTelescope notes`,
+`:WorkTelescope meetings`, and `:WorkTelescope tasks`.
 
 ## Note conventions
 

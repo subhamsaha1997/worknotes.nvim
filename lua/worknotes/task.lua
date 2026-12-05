@@ -82,9 +82,13 @@ function M.run(id, action, callback)
     table.insert(args, id)
   end
   vim.list_extend(args, util.split_words(action))
+  M.run_args(args, callback, "Taskwarrior " .. action)
+end
+
+function M.run_args(args, callback, label)
   util.run(command(), args, {}, function(result)
     if result.code ~= 0 then
-      ui.error_from(result, "Taskwarrior " .. action)
+      ui.error_from(result, label or "Taskwarrior command")
       callback(false, result)
       return
     end
@@ -131,6 +135,104 @@ function M.active(callback)
   M.export("+ACTIVE", function(tasks)
     callback(tasks and tasks[1] or nil)
   end)
+end
+
+function M.export_sync(filter)
+  local args = task_args(filter)
+  table.insert(args, "export")
+  local result = util.run_sync(command(), args, {})
+  if result.code ~= 0 then
+    return nil, util.trim(result.stderr) ~= "" and util.trim(result.stderr) or util.trim(result.stdout)
+  end
+  local decoded, error_message = util.decode_json(result.stdout)
+  if not decoded then
+    return nil, tostring(error_message)
+  end
+  return decoded
+end
+
+local function normalize_tags(value)
+  local tags = {}
+  local seen = {}
+  for tag in (value or ""):gmatch("[^,%s]+") do
+    tag = tag:gsub("^[+%-]", "")
+    if tag ~= "" and not seen[tag] then
+      table.insert(tags, tag)
+      seen[tag] = true
+    end
+  end
+  table.sort(tags)
+  return tags
+end
+
+function M.tags_as_string(tags)
+  local result = vim.deepcopy(tags or {})
+  table.sort(result)
+  return table.concat(result, ", ")
+end
+
+function M.update(id, current, desired, callback)
+  if util.trim(desired.description or "") == "" then
+    util.notify("Task description cannot be blank", vim.log.levels.ERROR)
+    callback(false)
+    return
+  end
+
+  local operations = {}
+  local function modify(attribute, before, after)
+    before = before or ""
+    after = after or ""
+    if before ~= after then
+      table.insert(operations, { id, "modify", attribute .. ":" .. after })
+    end
+  end
+
+  modify("description", current.description, desired.description)
+  modify("project", current.project, desired.project)
+  modify("due", current.due, desired.due)
+  modify("priority", current.priority, desired.priority)
+
+  local existing = {}
+  for _, tag in ipairs(current.tags or {}) do
+    existing[tag] = true
+  end
+  local requested = {}
+  for _, tag in ipairs(normalize_tags(desired.tags)) do
+    requested[tag] = true
+  end
+  local tag_modifiers = {}
+  for tag in pairs(existing) do
+    if not requested[tag] then
+      table.insert(tag_modifiers, "-" .. tag)
+    end
+  end
+  for tag in pairs(requested) do
+    if not existing[tag] then
+      table.insert(tag_modifiers, "+" .. tag)
+    end
+  end
+  table.sort(tag_modifiers)
+  if #tag_modifiers > 0 then
+    local operation = { id, "modify" }
+    vim.list_extend(operation, tag_modifiers)
+    table.insert(operations, operation)
+  end
+
+  local function apply(index)
+    local operation = operations[index]
+    if not operation then
+      callback(true)
+      return
+    end
+    M.run_args(operation, function(ok)
+      if ok then
+        apply(index + 1)
+      else
+        callback(false)
+      end
+    end, "Updating Taskwarrior task")
+  end
+  apply(1)
 end
 
 return M

@@ -43,9 +43,27 @@ vim.api.nvim_create_user_command("WorkTaskInfo", function()
   require("worknotes").task_info()
 end, { desc = "Show Taskwarrior task information" })
 
+vim.api.nvim_create_user_command("WorkTaskEdit", function()
+  require("worknotes").task_edit()
+end, { desc = "Edit a Taskwarrior task" })
+
+vim.api.nvim_create_user_command("WorkTaskDelete", function()
+  require("worknotes").task_delete()
+end, { desc = "Delete a Taskwarrior task" })
+
 vim.api.nvim_create_user_command("WorkTasks", function(opts)
   require("worknotes").tasks(opts.args)
 end, { nargs = "*", desc = "Browse Taskwarrior tasks" })
+
+vim.api.nvim_create_user_command("WorkTelescope", function(opts)
+  require("worknotes").telescope(opts.args)
+end, {
+  nargs = "?",
+  complete = function()
+    return { "notes", "meetings", "tasks" }
+  end,
+  desc = "Open a worknotes Telescope picker",
+})
 
 vim.api.nvim_create_user_command("WorkSearch", function(opts)
   require("worknotes").search(opts.args)
