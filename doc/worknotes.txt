@@ -158,10 +158,12 @@ Commands                                                      *worknotes-command
                                                                range is `:day`.
 
                                                             *:WorkReview*
-:WorkReview [day|week|month]                                  Create a review note with a
+:WorkReview [day|week|month]                                  Show a centered floating
+                                                               scratch buffer with a
                                                                snapshot of completed and
                                                                pending tasks plus a time
-                                                               summary.
+                                                               summary. It is not written
+                                                               to disk.
 
 ==============================================================================
 Task markers and query blocks                                *worknotes-markers*
@@ -193,6 +195,8 @@ Worknotes never starts `timew` directly for a Taskwarrior task. It runs `task
 
 Install that hook according to Timewarrior's documentation, then verify it with
 `task diagnostics`. `:WorkTimer` and `:WorkReview` only read `timew summary`.
+The review is an ephemeral, centered floating scratch buffer; it never creates
+or changes a Markdown note.
 
 If you customize the standard hook, add a stable UUID tag such as
 `task:<uuid>` to intervals. This enables exact per-task reporting even after a
@@ -244,7 +248,6 @@ All defaults are below:
       meetings = "meetings",
       journal = "journal",
       tasks = "tasks",
-      reviews = "reviews",
     },
     task = {
       command = "task",
@@ -258,7 +261,9 @@ All defaults are below:
 <
 `templates` accepts a table of functions named `note`, `meeting`, `journal`,
 `task`, and `review`. Each function receives a context table and must return a
-list of Markdown lines (or a newline-separated string). For example:
+list of Markdown lines (or a newline-separated string). The `review` template
+is rendered in an ephemeral floating scratch buffer, not saved as a note. For
+example:
 >
   require("worknotes").setup({
     templates = {

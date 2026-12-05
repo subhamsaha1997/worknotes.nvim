@@ -8,9 +8,14 @@ function M.open_float(title, content, filetype)
     lines = { "" }
   end
 
-  local width = math.min(math.max(60, vim.o.columns - 8), 110)
+  local max_width = math.max(20, vim.o.columns - 8)
+  local width = math.min(max_width, 110)
   local height = math.min(math.max(8, #lines + 2), math.max(8, vim.o.lines - 6))
   local buffer = vim.api.nvim_create_buf(false, true)
+  vim.bo[buffer].buftype = "nofile"
+  vim.bo[buffer].bufhidden = "wipe"
+  vim.bo[buffer].swapfile = false
+  vim.bo[buffer].undofile = false
   vim.api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
   vim.bo[buffer].filetype = filetype or "markdown"
   vim.bo[buffer].modifiable = false

@@ -1,4 +1,5 @@
 local config = require("worknotes.config")
+local ui = require("worknotes.ui")
 local util = require("worknotes.util")
 
 local M = {}
@@ -114,11 +115,9 @@ function M.create_task_note(task, source)
   return M.open_or_create(path, "task", context)
 end
 
-function M.create_review(period, completed_lines, pending_lines, time_lines)
+function M.open_review(period, completed_lines, pending_lines, time_lines)
   local date = util.today()
   local title = string.format("%s review — %s", period:gsub("^%l", string.upper), date)
-  local filename = string.format("%s--%s-review.%s", date, period, options().extension)
-  local path = util.unique_path(M.path_for("reviews", filename))
   local content = render("review", { title = title, period = period, date = date })
 
   local function insert_after(heading, additions)
@@ -140,10 +139,12 @@ function M.create_review(period, completed_lines, pending_lines, time_lines)
   insert_after("## Completed tasks", completed_lines or {})
   insert_after("## Pending tasks", pending_lines or {})
   insert_after("## Time summary", time_lines or {})
-  util.write_if_missing(path, content)
-  util.open(path)
-  return path
+  return ui.open_float(title, content, "markdown")
 end
+
+-- Kept as an alias for callers that used the original public helper. Reviews
+-- are now always rendered in an ephemeral scratch buffer, never written to disk.
+M.create_review = M.open_review
 
 function M.find_task_marker(line)
   local uuid = line:match("<!%-%- worknotes:task ([^%s]+) %-%->")

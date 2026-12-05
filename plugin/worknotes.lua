@@ -91,4 +91,4 @@ vim.api.nvim_create_user_command("WorkReview", function(opts)
   require("worknotes").review(opts.args)
 end, { nargs = "?", complete = function()
   return { "day", "week", "month" }
-end, desc = "Create a work review note" })
+end, desc = "Show a work review in a floating scratch buffer" })

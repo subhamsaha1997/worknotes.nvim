@@ -18,7 +18,6 @@ local defaults = {
     meetings = "meetings",
     journal = "journal",
     tasks = "tasks",
-    reviews = "reviews",
   },
   task = {
     command = "task",

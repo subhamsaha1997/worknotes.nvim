@@ -99,7 +99,7 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 | `:WorkSearch [query]` | Search notes with `zk` or `rg`. |
 | `:WorkQuery` | Refresh generated Taskwarrior query blocks in the current note. |
 | `:WorkTimer [range]` | Show `timew summary` for a range, default `:day`. |
-| `:WorkReview [day|week|month]` | Create a review note with task and time snapshots. |
+| `:WorkReview [day|week|month]` | Show a centered floating scratch buffer with task and time snapshots. It is never written to disk. |
 
 Visual mode is supported by `:WorkTaskFromLine`; it creates one Taskwarrior task
 for each nonblank selected line.

@@ -504,7 +504,7 @@ function M.review(period)
         if #pending == 0 then
           pending_lines = { "_No pending tasks._" }
         end
-        notes.create_review(period, completed_lines, pending_lines, time_lines)
+        notes.open_review(period, completed_lines, pending_lines, time_lines)
       end)
     end)
   end)
