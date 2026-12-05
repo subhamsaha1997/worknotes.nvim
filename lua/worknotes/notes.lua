@@ -20,6 +20,53 @@ local function render(template_name, context)
   return content
 end
 
+local function strip_invalid_local_notebook_dir(path)
+  if not vim.uv.fs_stat(path) then
+    return false
+  end
+
+  local input = vim.fn.readfile(path)
+  local output = {}
+  local changed = false
+  local index = 1
+
+  while index <= #input do
+    if input[index]:match("^%s*%[notebook%]%s*$") then
+      local finish = index + 1
+      local has_dir = false
+      local only_dir_and_comments = true
+      while finish <= #input and not input[finish]:match("^%s*%[[^%]]+%]%s*$") do
+        local line = util.trim((input[finish]:gsub("%s*#.*$", "")))
+        if line ~= "" then
+          if line:match("^dir%s*=") then
+            has_dir = true
+          else
+            only_dir_and_comments = false
+          end
+        end
+        finish = finish + 1
+      end
+
+      if has_dir and only_dir_and_comments then
+        changed = true
+      else
+        for section_index = index, finish - 1 do
+          table.insert(output, input[section_index])
+        end
+      end
+      index = finish
+    else
+      table.insert(output, input[index])
+      index = index + 1
+    end
+  end
+
+  if changed then
+    vim.fn.writefile(output, path)
+  end
+  return changed
+end
+
 function M.root()
   return options().root
 end
@@ -62,7 +109,7 @@ function M.bootstrap()
     })
     created_zk_config = true
   end
-  return created_zk_config
+  return created_zk_config, strip_invalid_local_notebook_dir(config_path)
 end
 
 function M.open_or_create(path, template_name, context)

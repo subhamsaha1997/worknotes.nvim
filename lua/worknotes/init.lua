@@ -107,12 +107,14 @@ function M.setup(opts)
 end
 
 function M.bootstrap()
-  local created_zk_config = notes.bootstrap()
+  local created_zk_config, migrated_zk_config = notes.bootstrap()
   if config.get().zk.enabled and util.executable(config.get().zk.command) then
     util.run(config.get().zk.command, { "--notebook-dir", notes.root(), "index" }, { cwd = notes.root() }, function(result)
       if result.code == 0 then
         if created_zk_config then
           util.notify("Created notebook structure and indexed it with zk")
+        elseif migrated_zk_config then
+          util.notify("Removed the invalid local notebook.dir setting and refreshed the zk index")
         else
           util.notify("Refreshed the zk index")
         end
@@ -122,6 +124,8 @@ function M.bootstrap()
     end)
   elseif created_zk_config then
     util.notify("Created notebook structure and zk configuration")
+  elseif migrated_zk_config then
+    util.notify("Removed the invalid local notebook.dir setting")
   else
     util.notify("Notebook structure already exists")
   end

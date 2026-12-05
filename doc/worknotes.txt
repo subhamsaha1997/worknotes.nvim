@@ -62,6 +62,8 @@ Run `:WorkBootstrap` once after selecting a notebook root. It creates the
 configured note directories and a minimal `.zk/config.toml` only when one does
 not already exist. If `zk` is installed, it also runs `zk index` from the
 notebook root. Existing zk settings and notes are never overwritten.
+It removes the invalid local `notebook.dir` section produced by early Worknotes
+releases before indexing.
 
 When `keymaps.enabled` is true, Worknotes uses the `<leader>w` group by
 default. Its mappings have descriptions for |mini.clue|. To add a named group

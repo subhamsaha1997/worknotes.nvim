@@ -63,6 +63,8 @@ Run `:checkhealth worknotes` after installation.
 
 1. Run `:WorkBootstrap` once to create the notebook directories and a minimal
    `.zk/config.toml` without overwriting an existing zk configuration.
+   It also removes the invalid local `notebook.dir` section produced by early
+   Worknotes releases, then refreshes the zk index.
 2. Run `:WorkMeeting advisor` and write the meeting notes.
 3. Put the cursor on an actionable list item and run `:WorkTaskFromLine`.
 4. Start it later with `:WorkTaskStart`; stop it with `:WorkTaskStop`.
