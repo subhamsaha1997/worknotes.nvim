@@ -69,6 +69,16 @@ vim.api.nvim_create_user_command("WorkSearch", function(opts)
   require("worknotes").search(opts.args)
 end, { nargs = "*", desc = "Search work notes" })
 
+vim.api.nvim_create_user_command("WorkPick", function(opts)
+  require("worknotes").pick(opts.args)
+end, {
+  nargs = "?",
+  complete = function()
+    return { "notes", "meetings", "tasks" }
+  end,
+  desc = "Browse worknotes through vim.ui.select",
+})
+
 vim.api.nvim_create_user_command("WorkQuery", function()
   require("worknotes").refresh_queries()
 end, { desc = "Refresh generated Taskwarrior query blocks" })

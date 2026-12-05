@@ -10,7 +10,8 @@ Contents                                                          *worknotes*
   5. Task markers and query blocks                     |worknotes-markers|
   6. Timewarrior                                       |worknotes-timewarrior|
   7. Telescope                                          |worknotes-telescope|
-  8. Configuration                                     |worknotes-configuration|
+  8. Picker integration                        |worknotes-picker-integration|
+  9. Configuration                                     |worknotes-configuration|
 
 ==============================================================================
 Introduction                                              *worknotes-introduction*
@@ -134,6 +135,12 @@ Commands                                                      *worknotes-command
                                                                Selecting a task opens its
                                                                context note.
 
+                                                            *:WorkPick*
+:WorkPick [notes|meetings|tasks]                              Browse with |vim.ui.select()|.
+                                                               When mini.pick is configured
+                                                               as the UI provider, it uses
+                                                               MiniPick automatically.
+
                                                             *:WorkTelescope*
 :WorkTelescope [notes|meetings|tasks]                         Open an optional Telescope
                                                                picker. The default is notes.
@@ -211,6 +218,18 @@ opens its task context note.
 The extension does not make Telescope a core dependency. The command
 `:WorkTelescope notes|meetings|tasks` provides the same pickers after Telescope
 is installed. Run `:checkhealth telescope` for Telescope's own dependencies.
+
+==============================================================================
+Picker integration                                     *worknotes-picker-integration*
+
+The default Worknotes picker surface is |vim.ui.select()|. Consequently,
+`:WorkPick notes`, `:WorkPick meetings`, and `:WorkPick tasks` work with the
+user's configured selection UI. When |mini.pick| is set up, it supplies a fuzzy
+picker for these commands without any Worknotes-specific MiniPick dependency.
+
+`:WorkSearch` also ends in a `vim.ui.select()` menu after its zk or ripgrep
+search. Telescope offers an optional alternative with richer previews; neither
+Telescope nor mini.pick is required for core task and note commands.
 
 ==============================================================================
 Configuration                                            *worknotes-configuration*

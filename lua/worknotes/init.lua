@@ -46,6 +46,7 @@ local function set_default_keymaps()
     { "n", prefix .. "s", "<cmd>WorkTaskStart<cr>", "Start linked task" },
     { "n", prefix .. "S", "<cmd>WorkTaskStop<cr>", "Stop linked task" },
     { "n", prefix .. "f", "<cmd>WorkSearch<cr>", "Search notes" },
+    { "n", prefix .. "p", "<cmd>WorkPick notes<cr>", "Pick a note" },
     { "n", prefix .. "T", "<cmd>WorkTelescope tasks<cr>", "Search tasks with Telescope" },
     { "n", prefix .. "q", "<cmd>WorkQuery<cr>", "Refresh task queries" },
     { "n", prefix .. "r", "<cmd>WorkReview week<cr>", "Weekly review" },
@@ -331,6 +332,12 @@ local function open_search_result(result)
   util.open(path)
 end
 
+local function select_note_matches(matches, prompt)
+  ui.select(matches, prompt or "Notes: ", function(path)
+    return path
+  end, open_search_result)
+end
+
 local function search_with_zk(query)
   local zk = config.get().zk
   util.run(zk.command, { "list", "--quiet", "--format", "path", "--match", query }, { cwd = notes.root() }, function(result)
@@ -339,9 +346,7 @@ local function search_with_zk(query)
       return
     end
     local matches = vim.split(result.stdout, "\n", { plain = true, trimempty = true })
-    ui.select(matches, "Notes: ", function(path)
-      return path
-    end, open_search_result)
+    select_note_matches(matches)
   end)
 end
 
@@ -353,9 +358,7 @@ local function search_with_rg(query)
       return
     end
     local matches = vim.split(result.stdout, "\n", { plain = true, trimempty = true })
-    ui.select(matches, "Notes: ", function(path)
-      return util.relative_path(path, notes.root())
-    end, open_search_result)
+    select_note_matches(matches)
   end)
 end
 
@@ -373,6 +376,51 @@ function M.search(query)
     run_search(query)
   else
     util.with_input("Search notes: ", "", run_search)
+  end
+end
+
+local function pick_note_paths(kind)
+  local function on_results(result, prompt)
+    if result.code ~= 0 and result.code ~= 1 then
+      ui.error_from(result, "Listing notes")
+      return
+    end
+    local matches = vim.split(result.stdout, "\n", { plain = true, trimempty = true })
+    select_note_matches(matches, prompt)
+  end
+
+  if kind == "meetings" then
+    if not util.executable(config.get().ripgrep.command) then
+      util.notify("ripgrep is required to browse meetings", vim.log.levels.ERROR)
+      return
+    end
+    util.run(config.get().ripgrep.command, { "--files", "--glob", "*.md", notes.dir("meetings") }, {}, function(result)
+      on_results(result, "Meetings: ")
+    end)
+    return
+  end
+
+  if config.get().zk.enabled and notes.zk_ready() and util.executable(config.get().zk.command) then
+    util.run(config.get().zk.command, { "list", "--quiet", "--format", "path" }, { cwd = notes.root() }, function(result)
+      on_results(result, "Notes: ")
+    end)
+  elseif util.executable(config.get().ripgrep.command) then
+    util.run(config.get().ripgrep.command, { "--files", "--glob", "*.md", notes.root() }, {}, function(result)
+      on_results(result, "Notes: ")
+    end)
+  else
+    util.notify("Install zk or ripgrep to browse notes", vim.log.levels.ERROR)
+  end
+end
+
+function M.pick(kind)
+  kind = kind == "" and "notes" or kind
+  if kind == "tasks" then
+    M.tasks()
+  elseif kind == "notes" or kind == "meetings" then
+    pick_note_paths(kind)
+  else
+    util.notify("Picker must be notes, meetings, or tasks", vim.log.levels.ERROR)
   end
 end
 

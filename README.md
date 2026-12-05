@@ -94,6 +94,7 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 | `:WorkTaskEdit` | Edit description, project, due date, priority, and tags in a temporary buffer. Write it to apply. |
 | `:WorkTaskDelete` | Confirm and delete a task through Taskwarrior. |
 | `:WorkTasks [filter]` | Browse Taskwarrior tasks using a built-in picker. |
+| `:WorkPick [notes\|meetings\|tasks]` | Browse notes, meeting notes, or pending tasks through `vim.ui.select`. |
 | `:WorkTelescope [notes\|meetings\|tasks]` | Open the corresponding optional Telescope picker. |
 | `:WorkSearch [query]` | Search notes with `zk` or `rg`. |
 | `:WorkQuery` | Refresh generated Taskwarrior query blocks in the current note. |
@@ -102,6 +103,16 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 
 Visual mode is supported by `:WorkTaskFromLine`; it creates one Taskwarrior task
 for each nonblank selected line.
+
+## Picker integration
+
+Worknotes uses Neovim's `vim.ui.select` for its default task and note menus.
+That means your configured UI provider is used automatically: with `mini.pick`
+set up, `:WorkPick notes`, `:WorkPick meetings`, and `:WorkPick tasks` use its
+fuzzy picker; without it, Neovim's normal selection UI is used.
+
+This is the recommended common workflow. Telescope remains optional for users
+who prefer its preview-oriented pickers.
 
 ## Telescope (optional)
 
