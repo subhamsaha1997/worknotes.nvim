@@ -97,7 +97,7 @@ local function set_default_keymaps()
     { "n", prefix .. "r", "<cmd>WorkReview week<cr>", "Weekly review" },
   }
   for _, map in ipairs(maps) do
-    vim.keymap.set(map[1], map[2], map[3], { desc = "Worknotes: " .. map[4], silent = true })
+    vim.keymap.set(map[1], map[2], map[3], { desc = map[4], silent = true })
   end
 end
 
