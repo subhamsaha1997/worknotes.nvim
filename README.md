@@ -98,8 +98,9 @@ succeeds. This intentionally avoids ambiguous bidirectional file-sync rules.
 | `:WorkTelescope [notes\|meetings\|tasks]` | Open the corresponding optional Telescope picker. |
 | `:WorkSearch [query]` | Search notes with `zk` or `rg`. |
 | `:WorkQuery` | Refresh generated Taskwarrior query blocks in the current note. |
-| `:WorkTimer [range]` | Show `timew summary` for a range, default `:day`. |
-| `:WorkReview [day|week|month]` | Show a centered floating scratch buffer with task and time snapshots. It is never written to disk. |
+| `:WorkTimer [range]` | Show a Markdown-formatted `timew summary` for a range, default `:day`. |
+| `:WorkPreview` | Preview the current Markdown buffer with `markdown-preview.nvim`. |
+| `:WorkReview [day|week|month]` | Show a Markdown-formatted, centered floating scratch buffer with task and time snapshots. It is never written to disk. |
 
 Visual mode is supported by `:WorkTaskFromLine`; it creates one Taskwarrior task
 for each nonblank selected line.
@@ -113,6 +114,49 @@ fuzzy picker; without it, Neovim's normal selection UI is used.
 
 This is the recommended common workflow. Telescope remains optional for users
 who prefer its preview-oriented pickers.
+
+## Keymaps and MiniClue
+
+Default mappings are opt-in and live under `<leader>w`. They already carry
+mapping descriptions, so MiniClue displays each command after you enter the
+group. Add the group label to your existing clues table like this:
+
+```lua
+local worknotes = require("worknotes")
+
+worknotes.setup({
+  root = vim.fn.expand("~/notes"),
+  keymaps = { enabled = true, prefix = "<Leader>w" },
+})
+
+worknotes.add_clues(Config.leader_group_clues)
+```
+
+This appends normal- and visual-mode `<Leader>w` clues named `+Worknotes` and
+does nothing when it is called more than once. If `mini.clue` is already set
+up when Worknotes starts, the group clue is also added automatically.
+
+The available normal-mode mappings are meeting (`wm`), journal (`wj`), note
+(`wn`), task from line (`wa`), task toggle/edit/delete (`wt`/`we`/`wd`), start
+and stop (`ws`/`wS`), search (`wf`), pick (`wp`), Markdown preview (`wP`), task
+query refresh (`wq`), and weekly review (`wr`). `wa` is also available in
+visual mode.
+
+## Markdown summaries and previews
+
+Reviews and Timewarrior summaries are Markdown scratch buffers. Timewarrior's
+terminal-style output is fenced as `text`, preserving its table layout in a
+renderer. When `iamcco/markdown-preview.nvim` is available, Worknotes opens a
+preview automatically for `:WorkTimer` and `:WorkReview`; use `:WorkPreview`
+or `<Leader>wP` to open one manually for any Markdown buffer.
+
+Disable automatic browser previews while retaining Markdown formatting with:
+
+```lua
+require("worknotes").setup({
+  markdown_preview = { auto_open = false },
+})
+```
 
 ## Telescope (optional)
 
@@ -164,8 +208,11 @@ require("worknotes").setup({
   timew = { command = "timew" },
   zk = { command = "zk", enabled = true },
   keymaps = {
+    enabled = true,
     prefix = "<leader>w",
+    group_name = "Worknotes",
   },
+  markdown_preview = { auto_open = true },
 })
 ```
 

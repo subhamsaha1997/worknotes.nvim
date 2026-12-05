@@ -28,6 +28,67 @@ local function task_source(task_item)
   return nil
 end
 
+function M.clues()
+  local keymaps = config.get().keymaps
+  local description = "+" .. (keymaps.group_name or "Worknotes")
+  return {
+    { mode = "n", keys = keymaps.prefix, desc = description },
+    { mode = "x", keys = keymaps.prefix, desc = description },
+  }
+end
+
+local function is_same_clue(existing, clue)
+  if type(existing) ~= "table" or existing.keys ~= clue.keys or existing.desc ~= clue.desc then
+    return false
+  end
+  if existing.mode == clue.mode then
+    return true
+  end
+  if type(existing.mode) == "table" then
+    for _, mode in ipairs(existing.mode) do
+      if mode == clue.mode then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+function M.add_clues(clues)
+  if type(clues) ~= "table" then
+    error("worknotes.add_clues() expects a MiniClue clues table")
+  end
+  for _, clue in ipairs(M.clues()) do
+    local present = false
+    for _, existing in ipairs(clues) do
+      if is_same_clue(existing, clue) then
+        present = true
+        break
+      end
+    end
+    if not present then
+      table.insert(clues, clue)
+    end
+  end
+  return clues
+end
+
+function M.integrate_mini_clue()
+  if not config.get().keymaps.enabled then
+    return false
+  end
+  local mini_clue = rawget(_G, "MiniClue")
+  if type(mini_clue) ~= "table" or type(mini_clue.config) ~= "table" then
+    return false
+  end
+  mini_clue.config.clues = mini_clue.config.clues or {}
+  M.add_clues(mini_clue.config.clues)
+  if type(mini_clue.ensure_all_triggers) == "function" then
+    mini_clue.ensure_all_triggers()
+  end
+  return true
+end
+
 local function set_default_keymaps()
   local keymaps = config.get().keymaps
   if not keymaps.enabled then
@@ -47,6 +108,7 @@ local function set_default_keymaps()
     { "n", prefix .. "S", "<cmd>WorkTaskStop<cr>", "Stop linked task" },
     { "n", prefix .. "f", "<cmd>WorkSearch<cr>", "Search notes" },
     { "n", prefix .. "p", "<cmd>WorkPick notes<cr>", "Pick a note" },
+    { "n", prefix .. "P", "<cmd>WorkPreview<cr>", "Preview Markdown" },
     { "n", prefix .. "T", "<cmd>WorkTelescope tasks<cr>", "Search tasks with Telescope" },
     { "n", prefix .. "q", "<cmd>WorkQuery<cr>", "Refresh task queries" },
     { "n", prefix .. "r", "<cmd>WorkReview week<cr>", "Weekly review" },
@@ -59,6 +121,7 @@ end
 function M.setup(opts)
   config.setup(opts)
   set_default_keymaps()
+  vim.schedule(M.integrate_mini_clue)
 end
 
 function M.bootstrap()
@@ -478,9 +541,15 @@ end
 function M.timer(range)
   time.summary(range, function(lines)
     if lines then
-      ui.open_float("Timewarrior summary", lines, "text")
+      ui.open_float("Timewarrior summary", time.as_markdown(lines), "markdown", {
+        preview = config.get().markdown_preview.auto_open,
+      })
     end
   end)
+end
+
+function M.preview()
+  ui.preview_markdown()
 end
 
 function M.review(period)
@@ -495,7 +564,8 @@ function M.review(period)
     task.export("status:pending", function(pending)
       pending = pending or {}
       time.summary(":" .. period, function(time_lines)
-        time_lines = time_lines or { "_Timewarrior is unavailable or returned no data._" }
+        time_lines = time_lines and time.as_markdown(time_lines)
+          or { "_Timewarrior is unavailable or returned no data._" }
         local completed_lines = task.to_markdown(completed)
         if #completed == 0 then
           completed_lines = { "_No completed tasks in this period._" }

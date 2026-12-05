@@ -24,4 +24,17 @@ function M.summary(range, callback)
   end)
 end
 
+function M.as_markdown(lines)
+  if not lines or #lines == 0 then
+    return { "_No Timewarrior entries found._" }
+  end
+
+  local markdown = { "```text" }
+  for _, line in ipairs(lines) do
+    table.insert(markdown, line)
+  end
+  table.insert(markdown, "```")
+  return markdown
+end
+
 return M

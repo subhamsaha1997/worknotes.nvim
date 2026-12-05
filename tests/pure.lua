@@ -32,6 +32,8 @@ package.path = "./lua/?.lua;./lua/?/init.lua;" .. package.path
 
 local util = require("worknotes.util")
 local notes = require("worknotes.notes")
+local time = require("worknotes.time")
+local worknotes = require("worknotes")
 
 local function assert_equal(actual, expected, message)
   if actual ~= expected then
@@ -46,6 +48,18 @@ assert_equal(util.find_uuid("Created task " .. uuid), uuid, "uuid extraction")
 assert_equal(notes.find_task_marker("- [ ] Write <!-- worknotes:task " .. uuid .. " -->"), uuid, "worknotes marker")
 assert_equal(notes.find_task_marker("- [ ] Write <!-- tw:" .. uuid .. " -->"), uuid, "tw marker")
 assert_equal(notes.line_description("- [ ] Run simulation <!-- worknotes:task " .. uuid .. " -->"), "Run simulation", "description")
+
+local time_markdown = time.as_markdown({ "Wk  Date       Total", "W48  2026-12-05  01:30:00" })
+assert_equal(time_markdown[1], "```text", "time summary opening fence")
+assert_equal(time_markdown[2], "Wk  Date       Total", "time summary content")
+assert_equal(time_markdown[4], "```", "time summary closing fence")
+
+local clues = {}
+worknotes.add_clues(clues)
+worknotes.add_clues(clues)
+assert_equal(#clues, 2, "worknotes clue count")
+assert_equal(clues[1].keys, "<leader>w", "normal worknotes clue")
+assert_equal(clues[2].mode, "x", "visual worknotes clue")
 
 local checked = notes.with_checkbox("- Draft <!-- worknotes:task " .. uuid .. " -->", true)
 assert(checked:match("%[x%]"), "checkbox was not added")

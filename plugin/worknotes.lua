@@ -87,6 +87,10 @@ vim.api.nvim_create_user_command("WorkTimer", function(opts)
   require("worknotes").timer(opts.args)
 end, { nargs = "?", desc = "Show Timewarrior summary" })
 
+vim.api.nvim_create_user_command("WorkPreview", function()
+  require("worknotes").preview()
+end, { desc = "Preview the current Markdown buffer" })
+
 vim.api.nvim_create_user_command("WorkReview", function(opts)
   require("worknotes").review(opts.args)
 end, { nargs = "?", complete = function()
