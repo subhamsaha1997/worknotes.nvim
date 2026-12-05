@@ -3,6 +3,7 @@ local util = require("worknotes.util")
 local M = {}
 
 function M.open_float(title, content, filetype)
+  local buffer_filetype = filetype or "markdown"
   local lines = type(content) == "table" and content or vim.split(content or "", "\n", { plain = true })
   if #lines == 0 then
     lines = { "" }
@@ -17,8 +18,6 @@ function M.open_float(title, content, filetype)
   vim.bo[buffer].swapfile = false
   vim.bo[buffer].undofile = false
   vim.api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
-  vim.bo[buffer].filetype = filetype or "markdown"
-  vim.bo[buffer].modifiable = false
   vim.api.nvim_open_win(buffer, true, {
     relative = "editor",
     width = width,
@@ -30,7 +29,25 @@ function M.open_float(title, content, filetype)
     title = " " .. title .. " ",
     title_pos = "center",
   })
+  -- Set the filetype only after the floating window exists. Markdown renderers
+  -- which attach on FileType/BufWinEnter can then see a visible buffer.
+  vim.bo[buffer].filetype = buffer_filetype
+  vim.bo[buffer].modifiable = false
   vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buffer, silent = true, desc = "Close worknotes window" })
+
+  -- A renderer loaded lazily by the initial FileType event can miss that event.
+  -- Replaying it on the next tick lets it attach without depending on a specific
+  -- Markdown-rendering plugin.
+  vim.schedule(function()
+    if vim.api.nvim_buf_is_valid(buffer) and vim.bo[buffer].filetype == buffer_filetype then
+      vim.api.nvim_exec_autocmds("FileType", { pattern = buffer_filetype, buffer = buffer, modeline = false })
+      vim.keymap.set("n", "q", "<cmd>close<cr>", {
+        buffer = buffer,
+        silent = true,
+        desc = "Close worknotes window",
+      })
+    end
+  end)
   return buffer
 end
 
