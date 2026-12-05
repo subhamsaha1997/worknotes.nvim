@@ -26,25 +26,36 @@ and stops Taskwarrior tasks rather than opening a second, competing timer.
 
 ## Install
 
-With `lazy.nvim`:
+### Neovim's built-in package manager (`vim.pack`)
+
+With Neovim 0.12 or newer, add this to `init.lua`:
+
+```lua
+vim.pack.add({
+  { src = "https://github.com/subhamsaha1997/worknotes.nvim" },
+})
+
+require("worknotes").setup({
+  root = vim.fn.expand("~/notes"),
+})
+```
+
+`vim.pack` uses Git and manages its own plugin directory. Update managed plugins
+later with `:packupdate`.
+
+### lazy.nvim
 
 ```lua
 {
-  dir = "/path/to/worknotes.nvim",
-  name = "worknotes.nvim",
+  "subhamsaha1997/worknotes.nvim",
   opts = {
     root = vim.fn.expand("~/notes"),
   },
 }
 ```
 
-Or add the repository to Neovim's `runtimepath`, then configure it directly:
-
-```lua
-require("worknotes").setup({
-  root = vim.fn.expand("~/notes"),
-})
-```
+For another package manager, add the repository to Neovim's `runtimepath` and
+call `require("worknotes").setup(...)` after it loads.
 
 Run `:checkhealth worknotes` after installation.
 
