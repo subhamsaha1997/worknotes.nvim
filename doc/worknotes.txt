@@ -71,8 +71,8 @@ your `mini.clue` setup:
   require("worknotes").add_clues(Config.leader_group_clues)
 <
 This adds Normal and Visual mode clues named `+Worknotes`; it is safe to call
-more than once. If `mini.clue` is already configured, Worknotes also registers
-the group automatically.
+more than once. It only updates the clues table you pass in, so group ownership
+stays in your Neovim configuration.
 
 ==============================================================================
 Commands                                                      *worknotes-commands*

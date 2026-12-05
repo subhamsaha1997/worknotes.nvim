@@ -73,22 +73,6 @@ function M.add_clues(clues)
   return clues
 end
 
-function M.integrate_mini_clue()
-  if not config.get().keymaps.enabled then
-    return false
-  end
-  local mini_clue = rawget(_G, "MiniClue")
-  if type(mini_clue) ~= "table" or type(mini_clue.config) ~= "table" then
-    return false
-  end
-  mini_clue.config.clues = mini_clue.config.clues or {}
-  M.add_clues(mini_clue.config.clues)
-  if type(mini_clue.ensure_all_triggers) == "function" then
-    mini_clue.ensure_all_triggers()
-  end
-  return true
-end
-
 local function set_default_keymaps()
   local keymaps = config.get().keymaps
   if not keymaps.enabled then
@@ -120,7 +104,6 @@ end
 function M.setup(opts)
   config.setup(opts)
   set_default_keymaps()
-  vim.schedule(M.integrate_mini_clue)
 end
 
 function M.bootstrap()

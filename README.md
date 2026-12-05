@@ -132,8 +132,8 @@ worknotes.add_clues(Config.leader_group_clues)
 ```
 
 This appends normal- and visual-mode `<Leader>w` clues named `+Worknotes` and
-does nothing when it is called more than once. If `mini.clue` is already set
-up when Worknotes starts, the group clue is also added automatically.
+does nothing when it is called more than once. It deliberately only updates the
+clues table you pass in, so group ownership stays in your Neovim configuration.
 
 The available normal-mode mappings are meeting (`wm`), journal (`wj`), note
 (`wn`), task from line (`wa`), task toggle/edit/delete (`wt`/`we`/`wd`), start
